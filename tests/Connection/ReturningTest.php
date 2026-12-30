@@ -21,6 +21,18 @@ class ReturningTest extends TestCase
         ');
     }
 
+    public function testDoesNotMarkRecordsAsModifiedWithoutAffectedRows(): void
+    {
+        if (Comparator::lessThan($this->app->version(), '8.0.0')) {
+            $this->markTestSkipped('The record modification state has been made accessible in a later Laravel version.');
+        }
+        $this->getConnection()->forgetRecordModificationState();
+
+        $this->getConnection()->returningStatement('UPDATE example SET str = ? WHERE str = ? RETURNING str', ['Xc4mTq9a', 'b7RkPz2e']);
+
+        $this->assertFalse($this->getConnection()->hasModifiedRecords());
+    }
+
     public function testExecutesNothingOnPretend(): void
     {
         $this->getConnection()->table('example')->insert(['str' => '8lnreu2H']);
@@ -34,6 +46,18 @@ class ReturningTest extends TestCase
             false => $this->assertEquals(['update example set str = ? where str = ? returning str'], array_column($queries, 'query')),
         };
         $this->assertEquals(1, $this->getConnection()->selectOne('SELECT COUNT(*) AS count FROM example WHERE str = ?', ['8lnreu2H'])->count);
+    }
+
+    public function testMarksRecordsAsModifiedWithAffectedRows(): void
+    {
+        if (Comparator::lessThan($this->app->version(), '8.0.0')) {
+            $this->markTestSkipped('The record modification state has been made accessible in a later Laravel version.');
+        }
+        $this->getConnection()->forgetRecordModificationState();
+
+        $this->getConnection()->returningStatement('INSERT INTO example (str) VALUES (?) RETURNING str', ['mW3sJd8k']);
+
+        $this->assertTrue($this->getConnection()->hasModifiedRecords());
     }
 
     public function testReturnsData(): void
