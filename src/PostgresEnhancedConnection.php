@@ -88,6 +88,8 @@ class PostgresEnhancedConnection extends PostgresConnection
 
             $statement->execute();
 
+            $this->recordsHaveBeenModified($statement->rowCount() > 0);
+
             return $statement->fetchAll();
         });
     }
