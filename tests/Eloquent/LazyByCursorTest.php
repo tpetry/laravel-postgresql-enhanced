@@ -69,6 +69,10 @@ class LazyByCursorTest extends TestCase
     }
 }
 
+/**
+ * @property int $id
+ * @property string $str
+ */
 class ExampleLazyByCursor extends Model
 {
     public $guarded = [];
